@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // USERS
+    match /users/{userId} {
+      allow read:   if request.auth.uid == userId || isAdmin();
+      allow create: if request.auth.uid == userId;
+      allow update: if request.auth.uid == userId || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // PRODUCTS — đọc: mọi user đã login | ghi: chỉ admin
+    //            customer chỉ được phép trừ stock (khi đặt hàng)
+    match /products/{productId} {
+      allow read: if isAuth();
+
+      // Admin toàn quyền
+      allow write: if isAdmin();
+
+      // Customer chỉ được update duy nhất field "stock" và chỉ được giảm
+      allow update: if isAuth()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+        && request.resource.data.stock < resource.data.stock;
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+      allow read:   if isAuth() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuth() &&
+        request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

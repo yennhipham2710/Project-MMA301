@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "LUXE Fashion",
+    "slug": "luxe-fashion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1A1410"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.luxefashion.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1A1410"
+      },
+      "package": "com.luxefashion.app"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
